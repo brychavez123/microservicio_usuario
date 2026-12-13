@@ -4,7 +4,15 @@ import java.time.LocalDate;
 
 import com.duoc.usuarios.model.Usuario;
 
-public record UsuarioResponse(Long id, String nombre, String email, String rol, LocalDate fechaRegistro) {
+public record UsuarioResponse(
+        Long id,
+        String nombre,
+        String email,
+        String rol,
+        LocalDate fechaRegistro,
+        LocalDate fechaNacimiento,
+        String bio,
+        String color) {
 
     public static UsuarioResponse from(Usuario usuario) {
         return new UsuarioResponse(
@@ -12,6 +20,9 @@ public record UsuarioResponse(Long id, String nombre, String email, String rol, 
                 usuario.getNombre(),
                 usuario.getEmail(),
                 usuario.getRol().getNombre(),
-                usuario.getFechaRegistro());
+                usuario.getFechaRegistro(),
+                usuario.getFechaNacimiento(),
+                usuario.getBio(),
+                usuario.getColor());
     }
 }

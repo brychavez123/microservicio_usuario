@@ -36,15 +36,10 @@ src/main/java/com/duoc/usuarios
 2. Ejecuta [`db/01_usuarios.sql`](db/01_usuarios.sql) como script (F5 en SQL Developer o "Run Script" en Database Actions).
 3. Después ejecuta `db/02_foro.sql` del repositorio ms-foro.
 
-Usuarios de prueba:
+> **¿Ya tenías la BD de la Experiencia 2?** No hace falta borrarla: ejecuta [`db/01b_migracion_exp3.sql`](db/01b_migracion_exp3.sql)
+> (agrega `FECHA_NACIMIENTO`, `BIO` y `COLOR` a `USUARIO`) y luego `db/02b_migracion_exp3.sql` de ms-foro.
 
-| Email | Contraseña | Rol |
-|-------|-----------|-----|
-| admin@foro.cl | Admin123 | ADMIN |
-| carla@foro.cl | Admin123 | MODERADOR |
-| juan@foro.cl | User1234 | USUARIO |
-| maria@foro.cl | User1234 | USUARIO |
-| pedro@foro.cl | User1234 | USUARIO |
+Los usuarios de prueba están al final de este documento.
 
 ## Configuración y ejecución
 1. Descomprime el Wallet en la raíz del proyecto (ej. `Wallet_foro/`). Está en `.gitignore`, así que no se sube a Git.
@@ -75,10 +70,18 @@ Autenticación: **Basic Auth** (usuario = email).
 | DELETE | `/api/usuarios/{id}` | ADMIN | Eliminar usuario |
 | GET | `/api/usuarios/rol/{rol}` | ADMIN | Usuarios por rol |
 | GET | `/api/usuarios/buscar?nombre=` | ADMIN | Buscar por nombre |
+| GET | `/api/usuarios/email-disponible?email=` | Público | Indica si el email está libre (validación asíncrona del FrontEnd) |
+| POST | `/api/usuarios/recuperar` | Público | Recuperar contraseña, paso 1: genera un código de 6 dígitos válido por 10 minutos* |
+| POST | `/api/usuarios/recuperar/confirmar` | Público | Recuperar contraseña, paso 2: valida el código y guarda la nueva contraseña |
+
+\* El proyecto no tiene servidor de correo: el código se devuelve en la respuesta y el FrontEnd lo muestra como si fuera el correo.
+
+**Validaciones de la contraseña** (iguales en FrontEnd y BackEnd): 8 a 20 caracteres, sin espacios, con mayúscula, minúscula, número y carácter especial.
+El perfil guarda además `fechaNacimiento`, `bio` (máx. 160) y `color` (`#RRGGBB`) del avatar.
 
 Ejemplo `POST /api/usuarios`:
 ```json
-{ "nombre": "Sofía Rojas", "email": "sofia@foro.cl", "password": "Sofia123" }
+{ "nombre": "Sofía Rojas", "email": "sofia@foro.cl", "password": "Sofia123!", "fechaNacimiento": "2001-11-20" }
 ```
 
 Códigos de respuesta: `200`, `201` (creado), `400` (validación), `401` (sin login o credenciales malas), `403` (sin permisos para tu rol), `404` (no existe), `409` (email duplicado).

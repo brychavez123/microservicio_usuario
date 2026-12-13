@@ -15,12 +15,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.duoc.usuarios.dto.DisponibilidadResponse;
 import com.duoc.usuarios.dto.LoginRequest;
+import com.duoc.usuarios.dto.RecuperarRequest;
+import com.duoc.usuarios.dto.RecuperarResponse;
+import com.duoc.usuarios.dto.RestablecerPasswordRequest;
 import com.duoc.usuarios.dto.LoginResponse;
 import com.duoc.usuarios.dto.MensajeResponse;
 import com.duoc.usuarios.dto.UsuarioRequest;
 import com.duoc.usuarios.dto.UsuarioResponse;
 import com.duoc.usuarios.dto.UsuarioUpdateRequest;
+import com.duoc.usuarios.service.RecuperacionService;
 import com.duoc.usuarios.service.UsuarioService;
 
 import jakarta.validation.Valid;
@@ -32,6 +37,7 @@ import lombok.RequiredArgsConstructor;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final RecuperacionService recuperacionService;
 
     /** ADMIN: lista todos los usuarios. */
     @GetMapping
@@ -75,6 +81,25 @@ public class UsuarioController {
     public ResponseEntity<MensajeResponse> eliminar(@PathVariable Long id) {
         usuarioService.eliminar(id);
         return ResponseEntity.ok(new MensajeResponse("Usuario con id " + id + " eliminado correctamente"));
+    }
+
+    /** Público: indica si un email está libre (validación asíncrona del registro y del perfil). */
+    @GetMapping("/email-disponible")
+    public ResponseEntity<DisponibilidadResponse> emailDisponible(@RequestParam String email) {
+        return ResponseEntity.ok(usuarioService.emailDisponible(email));
+    }
+
+    /** Público: paso 1 de recuperar contraseña (genera un código de 6 dígitos). */
+    @PostMapping("/recuperar")
+    public ResponseEntity<RecuperarResponse> recuperar(@Valid @RequestBody RecuperarRequest request) {
+        return ResponseEntity.ok(recuperacionService.solicitar(request.email()));
+    }
+
+    /** Público: paso 2 de recuperar contraseña (valida el código y guarda la nueva contraseña). */
+    @PostMapping("/recuperar/confirmar")
+    public ResponseEntity<MensajeResponse> confirmarRecuperacion(@Valid @RequestBody RestablecerPasswordRequest request) {
+        recuperacionService.restablecer(request);
+        return ResponseEntity.ok(new MensajeResponse("Contraseña actualizada. Ya puedes iniciar sesión"));
     }
 
     /** Público: inicio de sesión. */

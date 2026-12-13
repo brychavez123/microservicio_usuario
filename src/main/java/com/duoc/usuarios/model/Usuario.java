@@ -44,6 +44,17 @@ public class Usuario {
     @Column(name = "FECHA_REGISTRO", nullable = false)
     private LocalDate fechaRegistro;
 
+    @Column(name = "FECHA_NACIMIENTO")
+    private LocalDate fechaNacimiento;
+
+    /** Biografía corta que se muestra en el perfil y en los temas del usuario. */
+    @Column(name = "BIO", length = 160)
+    private String bio;
+
+    /** Color del avatar en formato #RRGGBB. */
+    @Column(name = "COLOR", length = 20)
+    private String color;
+
     @PrePersist
     void prePersist() {
         if (fechaRegistro == null) {

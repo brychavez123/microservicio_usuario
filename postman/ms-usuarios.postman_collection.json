@@ -484,6 +484,211 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Exp3 · Nuevos endpoints (local)",
+      "description": "Endpoints agregados para que el FrontEnd Angular consuma ms-usuarios.",
+      "item": [
+        {
+          "name": "Email disponible (público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/usuarios/email-disponible?email=nuevo@foro.cl",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "usuarios",
+                "email-disponible"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "nuevo@foro.cl"
+                }
+              ]
+            },
+            "description": "Validación asíncrona del registro y del perfil.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Recuperar contraseña - paso 1 (público)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/usuarios/recuperar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "usuarios",
+                "recuperar"
+              ]
+            },
+            "description": "Genera un código de 6 dígitos válido por 10 minutos (se devuelve para simular el correo).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sofia@foro.cl\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Recuperar contraseña - paso 2 (público)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/usuarios/recuperar/confirmar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "usuarios",
+                "recuperar",
+                "confirmar"
+              ]
+            },
+            "description": "Pega el código del paso 1. La contraseña debe cumplir las 7 reglas.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sofia@foro.cl\",\n  \"codigo\": \"123456\",\n  \"password\": \"Sofia123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Modificar perfil (bio, color, fecha de nacimiento)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/usuarios/3",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "usuarios",
+                "3"
+              ]
+            },
+            "description": "El propio usuario edita su perfil.",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "sofia@foro.cl",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "Sofia123!",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sofía Rojas\",\n  \"email\": \"sofia@foro.cl\",\n  \"fechaNacimiento\": \"2001-11-20\",\n  \"bio\": \"Programadora full stack\",\n  \"color\": \"#E84A8A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar con contraseña débil (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/usuarios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "El backend aplica las mismas reglas de contraseña que el FrontEnd.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Usuario Prueba\",\n  \"email\": \"prueba@foro.cl\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }

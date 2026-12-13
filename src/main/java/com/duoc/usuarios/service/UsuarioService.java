@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.duoc.usuarios.dto.DisponibilidadResponse;
 import com.duoc.usuarios.dto.LoginRequest;
 import com.duoc.usuarios.dto.LoginResponse;
 import com.duoc.usuarios.dto.UsuarioRequest;
@@ -31,6 +32,7 @@ public class UsuarioService {
 
     private static final String ROL_ADMIN = "ADMIN";
     private static final String ROL_USUARIO = "USUARIO";
+    private static final List<String> COLORES = List.of("#5B4BDB", "#FF7A59", "#22C3A6", "#E84A8A", "#F5A524", "#3A8DFF");
 
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
@@ -60,6 +62,13 @@ public class UsuarioService {
                 .map(UsuarioResponse::from).toList();
     }
 
+    @Transactional(readOnly = true)
+    public DisponibilidadResponse emailDisponible(String email) {
+        String normalizado = email == null ? "" : email.trim().toLowerCase();
+        return new DisponibilidadResponse(normalizado,
+                !normalizado.isEmpty() && !usuarioRepository.existsByEmailIgnoreCase(normalizado));
+    }
+
     @Transactional
     public UsuarioResponse crear(UsuarioRequest request, Authentication auth) {
         if (usuarioRepository.existsByEmailIgnoreCase(request.email())) {
@@ -75,6 +84,10 @@ public class UsuarioService {
         usuario.setEmail(request.email().trim().toLowerCase());
         usuario.setPassword(passwordEncoder.encode(request.password()));
         usuario.setRol(buscarRol(nombreRol));
+        usuario.setFechaNacimiento(request.fechaNacimiento());
+        usuario.setBio("");
+        usuario.setColor(request.color() != null ? request.color()
+                : COLORES.get(Math.floorMod(usuario.getEmail().hashCode(), COLORES.size())));
 
         Usuario guardado = usuarioRepository.save(usuario);
         log.info("Usuario creado: id={}, email={}, rol={}", guardado.getId(), guardado.getEmail(), nombreRol);
@@ -93,6 +106,15 @@ public class UsuarioService {
         usuario.setNombre(request.nombre().trim());
         usuario.setEmail(nuevoEmail);
 
+        if (request.fechaNacimiento() != null) {
+            usuario.setFechaNacimiento(request.fechaNacimiento());
+        }
+        if (request.bio() != null) {
+            usuario.setBio(request.bio().trim());
+        }
+        if (request.color() != null) {
+            usuario.setColor(request.color());
+        }
         if (request.password() != null) {
             usuario.setPassword(passwordEncoder.encode(request.password()));
         }
