@@ -42,7 +42,9 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/usuarios/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/usuarios/login",
+                                "/api/usuarios/recuperar", "/api/usuarios/recuperar/confirmar").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios/email-disponible").permitAll()
                         .requestMatchers("/actuator/health", "/api/info", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/usuarios", "/api/usuarios/rol/**", "/api/usuarios/buscar")
                         .hasRole("ADMIN")

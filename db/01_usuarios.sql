@@ -8,7 +8,7 @@
 -- Limpieza (en orden inverso a las dependencias)
 BEGIN
     FOR t IN (SELECT table_name FROM user_tables
-              WHERE table_name IN ('MODERACION_ACCION', 'COMENTARIO', 'TEMA', 'CATEGORIA', 'USUARIO', 'ROL')) LOOP
+              WHERE table_name IN ('MODERACION_ACCION', 'TEMA_LIKE', 'COMENTARIO', 'TEMA', 'CATEGORIA', 'USUARIO', 'ROL')) LOOP
         EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' CASCADE CONSTRAINTS PURGE';
     END LOOP;
 END;
@@ -27,6 +27,9 @@ CREATE TABLE USUARIO (
     PASSWORD       VARCHAR2(100) NOT NULL,   -- hash BCrypt
     ROL_ID         NUMBER        NOT NULL,
     FECHA_REGISTRO DATE          DEFAULT SYSDATE NOT NULL,
+    FECHA_NACIMIENTO DATE,
+    BIO            VARCHAR2(160),
+    COLOR          VARCHAR2(20),
     CONSTRAINT UQ_USUARIO_EMAIL UNIQUE (EMAIL),
     CONSTRAINT FK_USUARIO_ROL FOREIGN KEY (ROL_ID) REFERENCES ROL (ID)
 );
@@ -41,33 +44,38 @@ INSERT INTO ROL (NOMBRE) VALUES ('ADMIN');
 -- Usuarios de prueba (contraseña entre paréntesis, guardada con BCrypt)
 -- admin@foro.cl (Admin123!) · moderador@foro.cl (Modera123!)
 -- sofia@foro.cl (Sofia123!) · diego@foro.cl (Diego123!) · valentina@foro.cl (Valen123!)
-INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID)
+INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID, FECHA_NACIMIENTO, BIO, COLOR)
 VALUES ('Administrador Bralomeo', 'admin@foro.cl',
         '$2a$10$L1glYHUOTYtXor54N2KVHOk0XSS9JHJAAOhrIiIzv1E6Ud2V8/3ne',
-        (SELECT ID FROM ROL WHERE NOMBRE = 'ADMIN'));
+        (SELECT ID FROM ROL WHERE NOMBRE = 'ADMIN'),
+        DATE '1995-03-14', 'Cuido que el foro sea un buen lugar para conversar.', '#5B4BDB');
 
-INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID)
+INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID, FECHA_NACIMIENTO, BIO, COLOR)
 VALUES ('Camila Moderadora', 'moderador@foro.cl',
         '$2a$10$/1hwzb9XlDwjcinivyHKbuQ5dixkt.fBLIjBDcFfklgwKZdUSXfim',
-        (SELECT ID FROM ROL WHERE NOMBRE = 'MODERADOR'));
+        (SELECT ID FROM ROL WHERE NOMBRE = 'MODERADOR'),
+        DATE '1998-07-02', 'Moderadora de día, gamer de noche.', '#22C3A6');
 
-INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID)
+INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID, FECHA_NACIMIENTO, BIO, COLOR)
 VALUES ('Sofía Rojas', 'sofia@foro.cl',
         '$2a$10$SykknwZw4FaOA1ytki3XwOCE7/C0mvWzKRTsBT/eF2Y9qeswfqLGW',
-        (SELECT ID FROM ROL WHERE NOMBRE = 'USUARIO'));
+        (SELECT ID FROM ROL WHERE NOMBRE = 'USUARIO'),
+        DATE '2001-11-20', 'Programadora full stack y fan de las series cortas.', '#E84A8A');
 
-INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID)
+INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID, FECHA_NACIMIENTO, BIO, COLOR)
 VALUES ('Diego Muñoz', 'diego@foro.cl',
         '$2a$10$K5TySNTGGF5KwxJyYTDYXuGOFMWF5Q4.Yq48QcBsK.scN5sdHOhvW',
-        (SELECT ID FROM ROL WHERE NOMBRE = 'USUARIO'));
+        (SELECT ID FROM ROL WHERE NOMBRE = 'USUARIO'),
+        DATE '1999-05-09', 'Corredor amateur y coleccionista de indies.', '#FF7A59');
 
-INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID)
+INSERT INTO USUARIO (NOMBRE, EMAIL, PASSWORD, ROL_ID, FECHA_NACIMIENTO, BIO, COLOR)
 VALUES ('Valentina Soto', 'valentina@foro.cl',
         '$2a$10$t3VXqjmrSbFETE5xuG7sJeW53b/B0aQQtMi5X8.7FKPz6nUjM5zjm',
-        (SELECT ID FROM ROL WHERE NOMBRE = 'USUARIO'));
+        (SELECT ID FROM ROL WHERE NOMBRE = 'USUARIO'),
+        DATE '2000-02-17', 'Música, libros y café. En ese orden.', '#F5A524');
 
 COMMIT;
 
-SELECT U.ID, U.NOMBRE, U.EMAIL, R.NOMBRE AS ROL, U.FECHA_REGISTRO
+SELECT U.ID, U.NOMBRE, U.EMAIL, R.NOMBRE AS ROL, U.FECHA_REGISTRO, U.FECHA_NACIMIENTO, U.COLOR
 FROM USUARIO U JOIN ROL R ON R.ID = U.ROL_ID
 ORDER BY U.ID;
