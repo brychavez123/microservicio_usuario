@@ -1,6 +1,6 @@
 name: Publicar en ECR y desplegar en EC2
 
-# Cada push a main: tests -> imagen Docker en Amazon ECR -> despliegue en la EC2 por Systems Manager
+# Cada push a main: SonarQube (pruebas + Quality Gate) -> imagen Docker en Amazon ECR -> despliegue en la EC2 por Systems Manager
 # (con rollback) -> prueba de humo desde internet a través de Nginx.
 # Configuración del servicio (nombre, puertos y rutas de prueba): aws/servicio.env
 # La EC2 se crea con la plantilla ec2/foro-ec2-stack.yml del repo frontend_foro.
@@ -22,8 +22,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sonar:
+    name: SonarQube
+    uses: ./.github/workflows/sonarqube.yml
+    secrets: inherit
+
   publish:
     name: Tests y publicación en ECR
+    needs: sonar
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

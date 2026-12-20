@@ -1,7 +1,8 @@
 name: SonarQube
 
 # Pruebas unitarias (JUnit + Mockito), cobertura con JaCoCo y análisis en SonarQube Cloud.
-# Se ejecuta en cada push a main, en los pull request y a mano (Actions > SonarQube > Run workflow).
+# En main lo llama deploy-aws.yml: el despliegue espera (y se bloquea) si no pasa el Quality Gate.
+# En los pull request se ejecuta solo, y también a mano (Actions > SonarQube > Run workflow).
 #
 # Requisitos (una sola vez):
 #   1. En sonarcloud.io: importar el repo y desactivar "Automatic Analysis" (Administration > Analysis Method).
@@ -10,8 +11,7 @@ name: SonarQube
 # Organización y proyecto: propiedades sonar.* del pom.xml
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
